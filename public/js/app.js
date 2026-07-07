@@ -38,53 +38,90 @@
 
   // ---------- Photos ----------
 
-  const dropzone = document.getElementById('dropzone');
   const photoInput = document.getElementById('photo-input');
   const previewImg = document.getElementById('preview-img');
-  const dropzoneText = document.getElementById('dropzone-text');
+  const fileNameEl = document.getElementById('dropzone-text');
   const uploadForm = document.getElementById('upload-form');
   const uploadBtn = document.getElementById('upload-btn');
   const gallery = document.getElementById('gallery');
   const photosEmpty = document.getElementById('photos-empty');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxPrev = lightbox.querySelector('.lightbox-prev');
+  const lightboxNext = lightbox.querySelector('.lightbox-next');
 
-  function showPreview(file) {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
+  let currentPhotos = [];
+  let currentPhotoIndex = -1;
+
+  function renderLightboxPhoto() {
+    const photo = currentPhotos[currentPhotoIndex];
+    if (!photo) return;
+    lightboxImg.src = `/uploads/${encodeURIComponent(photo.filename)}`;
+    lightboxCaption.textContent = photo.caption || '';
+    lightboxCaption.hidden = !photo.caption;
+    lightboxPrev.disabled = currentPhotoIndex <= 0;
+    lightboxNext.disabled = currentPhotoIndex >= currentPhotos.length - 1;
+  }
+
+  function openLightbox(index) {
+    currentPhotoIndex = index;
+    renderLightboxPhoto();
+    lightbox.hidden = false;
+  }
+
+  function closeLightbox() {
+    lightbox.hidden = true;
+    lightboxImg.src = '';
+  }
+
+  function showPrevPhoto() {
+    if (currentPhotoIndex > 0) {
+      currentPhotoIndex -= 1;
+      renderLightboxPhoto();
+    }
+  }
+
+  function showNextPhoto() {
+    if (currentPhotoIndex < currentPhotos.length - 1) {
+      currentPhotoIndex += 1;
+      renderLightboxPhoto();
+    }
+  }
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+  lightboxPrev.addEventListener('click', showPrevPhoto);
+  lightboxNext.addEventListener('click', showNextPhoto);
+  document.addEventListener('keydown', (e) => {
+    if (lightbox.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showPrevPhoto();
+    if (e.key === 'ArrowRight') showNextPhoto();
+  });
+
+  function showPreview(files) {
+    if (!files || files.length === 0) return;
+    const url = URL.createObjectURL(files[0]);
     previewImg.src = url;
     previewImg.hidden = false;
-    dropzoneText.textContent = file.name;
+    fileNameEl.textContent =
+      files.length === 1 ? files[0].name : `${files.length}장 선택됨`;
   }
 
   photoInput.addEventListener('change', () => {
-    showPreview(photoInput.files[0]);
-  });
-
-  ['dragover', 'dragenter'].forEach((evt) => {
-    dropzone.addEventListener(evt, (e) => {
-      e.preventDefault();
-      dropzone.classList.add('dragover');
-    });
-  });
-  ['dragleave', 'drop'].forEach((evt) => {
-    dropzone.addEventListener(evt, (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
-    });
-  });
-  dropzone.addEventListener('drop', (e) => {
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      photoInput.files = e.dataTransfer.files;
-      showPreview(file);
-    }
+    showPreview(photoInput.files);
   });
 
   async function loadPhotos() {
     const res = await fetch('/api/photos');
     const photos = await res.json();
+    currentPhotos = photos;
     gallery.innerHTML = '';
     photosEmpty.hidden = photos.length > 0;
-    photos.forEach((photo) => {
+    photos.forEach((photo, index) => {
       const card = document.createElement('div');
       card.className = 'photo-card';
       card.innerHTML = `
@@ -92,7 +129,11 @@
         <button class="photo-delete" title="삭제">✖</button>
         ${photo.caption ? `<div class="photo-info"><p class="photo-caption">${escapeHtml(photo.caption)}</p></div>` : ''}
       `;
-      card.querySelector('.photo-delete').addEventListener('click', async () => {
+      card.querySelector('.photo-thumb').addEventListener('click', () => {
+        openLightbox(index);
+      });
+      card.querySelector('.photo-delete').addEventListener('click', async (e) => {
+        e.stopPropagation();
         if (!confirm('이 사진을 삭제할까요?')) return;
         await fetch(`/api/photos/${photo.id}`, { method: 'DELETE' });
         loadPhotos();
@@ -103,13 +144,13 @@
 
   uploadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const file = photoInput.files[0];
-    if (!file) {
+    const files = photoInput.files;
+    if (!files || files.length === 0) {
       alert('사진을 선택해주세요!');
       return;
     }
     const formData = new FormData();
-    formData.append('photo', file);
+    Array.from(files).forEach((file) => formData.append('photo', file));
     formData.append('caption', document.getElementById('caption-input').value);
 
     uploadBtn.disabled = true;
@@ -123,7 +164,7 @@
       uploadForm.reset();
       previewImg.hidden = true;
       previewImg.src = '';
-      dropzoneText.textContent = '📷 사진을 선택하거나 여기로 끌어다 놓아주세요';
+      fileNameEl.textContent = '선택된 파일 없음';
       await loadPhotos();
     } catch (err) {
       alert(err.message);

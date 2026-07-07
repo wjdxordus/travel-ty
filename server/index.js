@@ -45,22 +45,23 @@ app.get('/api/photos', (req, res) => {
 });
 
 app.post('/api/photos', (req, res) => {
-  upload.single('photo')(req, res, (err) => {
+  upload.array('photo', 20)(req, res, (err) => {
     if (err) {
       return res.status(400).json({ error: err.message });
     }
-    if (!req.file) {
+    if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: '사진 파일이 필요해요.' });
     }
     const { caption = '', uploaded_by = 'both' } = req.body;
-    const created_at = new Date().toISOString();
-    const info = db
-      .prepare(
-        'INSERT INTO photos (filename, original_name, caption, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?)'
-      )
-      .run(req.file.filename, req.file.originalname, caption, uploaded_by, created_at);
-    const row = db.prepare('SELECT * FROM photos WHERE id = ?').get(info.lastInsertRowid);
-    res.status(201).json(row);
+    const insert = db.prepare(
+      'INSERT INTO photos (filename, original_name, caption, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?)'
+    );
+    const rows = req.files.map((file) => {
+      const created_at = new Date().toISOString();
+      const info = insert.run(file.filename, file.originalname, caption, uploaded_by, created_at);
+      return db.prepare('SELECT * FROM photos WHERE id = ?').get(info.lastInsertRowid);
+    });
+    res.status(201).json(rows);
   });
 });
 
