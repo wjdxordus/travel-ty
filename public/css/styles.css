@@ -338,6 +338,15 @@ main {
   max-height: 80vh;
   border-radius: var(--radius-md);
   object-fit: contain;
+  touch-action: none;
+  cursor: zoom-in;
+  transition: transform 0.15s ease-out;
+}
+.lightbox-img.zooming {
+  transition: none;
+}
+.lightbox-img.zoomed {
+  cursor: grab;
 }
 
 .lightbox-caption {
@@ -352,6 +361,7 @@ main {
   position: absolute;
   top: 16px;
   right: 20px;
+  z-index: 2;
   background: rgba(255, 255, 255, 0.9);
   border: none;
   border-radius: 999px;
@@ -365,6 +375,7 @@ main {
 .lightbox-nav {
   position: absolute;
   top: 50%;
+  z-index: 2;
   transform: translateY(-50%);
   background: rgba(255, 255, 255, 0.9);
   border: none;

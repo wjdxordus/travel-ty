@@ -54,9 +54,89 @@
   let currentPhotos = [];
   let currentPhotoIndex = -1;
 
+  // ---------- Lightbox zoom & pan ----------
+  let zoomScale = 1;
+  let panX = 0;
+  let panY = 0;
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let panStart = null;
+  let lastTapTime = 0;
+
+  function applyZoomTransform() {
+    lightboxImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+    lightboxImg.classList.toggle('zoomed', zoomScale > 1);
+  }
+
+  function resetZoom() {
+    zoomScale = 1;
+    panX = 0;
+    panY = 0;
+    applyZoomTransform();
+  }
+
+  function toggleDoubleTapZoom() {
+    if (zoomScale > 1) {
+      resetZoom();
+    } else {
+      zoomScale = 2.5;
+      panX = 0;
+      panY = 0;
+      applyZoomTransform();
+    }
+  }
+
+  function touchDistance(t0, t1) {
+    return Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+  }
+
+  lightboxImg.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      pinchStartDist = touchDistance(e.touches[0], e.touches[1]);
+      pinchStartScale = zoomScale;
+      lightboxImg.classList.add('zooming');
+    } else if (e.touches.length === 1 && zoomScale > 1) {
+      panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, panX, panY };
+      lightboxImg.classList.add('zooming');
+    }
+  });
+
+  lightboxImg.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = touchDistance(e.touches[0], e.touches[1]);
+        zoomScale = Math.min(4, Math.max(1, pinchStartScale * (dist / pinchStartDist)));
+        applyZoomTransform();
+      } else if (e.touches.length === 1 && panStart) {
+        e.preventDefault();
+        panX = panStart.panX + (e.touches[0].clientX - panStart.x);
+        panY = panStart.panY + (e.touches[0].clientY - panStart.y);
+        applyZoomTransform();
+      }
+    },
+    { passive: false }
+  );
+
+  lightboxImg.addEventListener('touchend', (e) => {
+    lightboxImg.classList.remove('zooming');
+    if (e.touches.length < 2) pinchStartDist = 0;
+    if (e.touches.length === 0) {
+      panStart = null;
+      if (zoomScale < 1.05) resetZoom();
+      const now = Date.now();
+      if (now - lastTapTime < 300) toggleDoubleTapZoom();
+      lastTapTime = now;
+    }
+  });
+
+  lightboxImg.addEventListener('dblclick', toggleDoubleTapZoom);
+
   function renderLightboxPhoto() {
     const photo = currentPhotos[currentPhotoIndex];
     if (!photo) return;
+    resetZoom();
     lightboxImg.src = `/uploads/${encodeURIComponent(photo.filename)}`;
     lightboxCaption.textContent = photo.caption || '';
     lightboxCaption.hidden = !photo.caption;
@@ -73,6 +153,7 @@
   function closeLightbox() {
     lightbox.hidden = true;
     lightboxImg.src = '';
+    resetZoom();
   }
 
   function showPrevPhoto() {
