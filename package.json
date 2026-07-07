@@ -1,0 +1,17 @@
+{
+  "name": "travel-ct",
+  "version": "1.0.0",
+  "private": true,
+  "description": "귀여운 여행 일정 & 사진 공유 다이어리",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.0"
+  }
+}

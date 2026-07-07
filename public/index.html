@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>찬영 & 태이의 여름 여행 다이어리</title>
+<link rel="icon" href="images/chan-1.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Baloo+2:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-sky">
+    <span class="cloud cloud-a">☁️</span>
+    <span class="cloud cloud-b">☁️</span>
+    <span class="cloud cloud-c">☁️</span>
+  </div>
+  <div class="hero-walkers">
+    <img id="walker-chan" class="walker" src="images/chan-1.png" alt="찬영" />
+    <img id="walker-tae" class="walker" src="images/tae-1.png" alt="태이" />
+  </div>
+  <h1>🧡 찬영 &amp; 태이의 여름 여행 다이어리 🌊</h1>
+  <p class="hero-sub">2026.07.31 &ndash; 08.05</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="photos">📸 사진첩</button>
+  <button class="tab-btn" data-tab="schedule">🗓️ 일정표</button>
+</nav>
+
+<main>
+
+  <section id="tab-photos" class="tab-panel active">
+    <div class="card upload-card">
+      <h2><img class="inline-icon" src="images/tae-2.png" alt="" />사진 올리기</h2>
+      <form id="upload-form">
+        <label class="dropzone" id="dropzone" for="photo-input">
+          <img id="preview-img" class="preview-img" hidden alt="미리보기" />
+          <span id="dropzone-text">📷 사진을 선택하거나 여기로 끌어다 놓아주세요</span>
+          <input type="file" id="photo-input" name="photo" accept="image/*" hidden />
+        </label>
+        <div class="field-row">
+          <input type="text" id="caption-input" placeholder="사진 한 줄 설명 (선택)" maxlength="80" />
+        </div>
+        <button type="submit" class="btn-primary" id="upload-btn">업로드하기 🎈</button>
+      </form>
+    </div>
+
+    <div id="gallery" class="gallery-grid"></div>
+    <div id="photos-empty" class="empty-state" hidden>
+      <img src="images/chan-5.png" alt="" />
+      <p>아직 사진이 없어요! 첫 사진을 올려볼까요?</p>
+    </div>
+  </section>
+
+  <section id="tab-schedule" class="tab-panel">
+    <div class="day-tabs" id="day-tabs"></div>
+
+    <div class="card schedule-add-card">
+      <h2><img class="inline-icon" src="images/chan-6.png" alt="" />일정 추가하기</h2>
+      <form id="schedule-form">
+        <div class="field-row">
+          <label>시작 <select id="start-time" required></select></label>
+          <label>종료 <select id="end-time"></select></label>
+        </div>
+        <div class="field-row">
+          <input type="text" id="schedule-title" placeholder="무엇을 할까요? (예: 조식 먹기)" maxlength="60" required />
+        </div>
+        <div class="field-row">
+          <input type="text" id="schedule-memo" placeholder="메모 (선택)" maxlength="120" />
+        </div>
+        <button type="submit" class="btn-primary">일정 등록하기 ✨</button>
+      </form>
+    </div>
+
+    <div id="schedule-list" class="schedule-list"></div>
+    <div id="schedule-empty" class="empty-state" hidden>
+      <img src="images/tae-7.png" alt="" />
+      <p>이 날은 아직 일정이 비어있어요!</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <img src="images/chan-8.png" alt="" />
+  <span>찬영 &amp; 태이의 여행을 응원해요 🍀</span>
+  <img src="images/tae-8.png" alt="" />
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
